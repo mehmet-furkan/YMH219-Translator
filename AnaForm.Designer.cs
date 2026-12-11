@@ -37,6 +37,7 @@ partial class AnaForm
         txtSonuc = new TextBox();
         pnlSonuc = new Panel();
         btnKopyala = new Button();
+        btnOku = new Button();
         grpGecmis = new GroupBox();
         lstGecmis = new ListBox();
         lblGecmisBilgi = new Label();
@@ -240,6 +241,7 @@ partial class AnaForm
         pnlSonuc.Name = "pnlSonuc";
         pnlSonuc.Size = new Size(754, 40);
         pnlSonuc.Controls.Add(btnKopyala);
+        pnlSonuc.Controls.Add(btnOku);
         pnlSonuc.TabIndex = 4;
         //
         // btnKopyala
@@ -250,6 +252,15 @@ partial class AnaForm
         btnKopyala.TabIndex = 0;
         btnKopyala.Text = "📋  Kopyala";
         btnKopyala.Click += btnKopyala_Click;
+        //
+        // btnOku
+        //
+        btnOku.Location = new Point(126, 4);
+        btnOku.Name = "btnOku";
+        btnOku.Size = new Size(120, 32);
+        btnOku.TabIndex = 1;
+        btnOku.Text = "🔊  Oku";
+        btnOku.Click += btnOku_Click;
         //
         // grpGecmis
         //
@@ -405,6 +416,7 @@ partial class AnaForm
     private TextBox txtSonuc;
     private Panel pnlSonuc;
     private Button btnKopyala;
+    private Button btnOku;
     private GroupBox grpGecmis;
     private ListBox lstGecmis;
     private Label lblGecmisBilgi;

@@ -17,6 +17,9 @@ public partial class AnaForm : Form
     private readonly AyarServisi _ayarServisi;
     private readonly Ayarlar _ayarlar;
     private readonly GecmisServisi _gecmis = new();
+
+    /// <summary>İlk "Oku" tıklamasında oluşturulur; ses aygıtı yoksa null kalır.</summary>
+    private SesliOkumaServisi? _okuyucu;
     private readonly string? _baslangicMetni;
     private readonly string? _baslangicKaynak;
     private readonly string? _baslangicHedef;
@@ -284,6 +287,50 @@ public partial class AnaForm : Form
         }
     }
 
+    // ---------------------------------------------------------------- Sesli okuma
+
+    private void btnOku_Click(object? sender, EventArgs e)
+    {
+        if (_okuyucu?.Okuyor == true)
+        {
+            _okuyucu.Durdur();
+            return;
+        }
+        if (txtSonuc.TextLength == 0)
+        {
+            Uyari("Okunacak bir çeviri yok.");
+            return;
+        }
+
+        try
+        {
+            if (_okuyucu is null)
+            {
+                _okuyucu = new SesliOkumaServisi();
+                // Durdurulan eski okumanın "bitti" olayı yeni okuma başladıktan sonra gelebilir: duruma bakılır.
+                _okuyucu.OkumaBitti += (_, _) => BeginInvoke(() =>
+                    btnOku.Text = _okuyucu?.Okuyor == true ? "■  Durdur" : "🔊  Oku");
+            }
+
+            // Sonuç kutusundaki metin hangi dilde: geçmişten yüklendiyse o kaydın hedef dili, değilse seçili hedef dil.
+            var dil = _sonSonuc?.CeviriMetni == txtSonuc.Text ? _sonSonuc.HedefDil : SeciliHedef;
+            var secim = _okuyucu.Oku(txtSonuc.Text, dil.Kod);
+            btnOku.Text = "■  Durdur";
+
+            if (secim.DileUygun)
+                Bilgi($"Okunuyor ({secim.SesAdi}).");
+            else
+                Uyari($"{dil.Ad} için kurulu ses yok; varsayılan sesle okunuyor ({secim.SesAdi}).");
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or PlatformNotSupportedException
+                                       or System.Runtime.InteropServices.COMException)
+        {
+            _okuyucu?.Dispose();
+            _okuyucu = null;
+            Hata("Sesli okuma yapılamadı: " + ex.Message);
+        }
+    }
+
     private void txtKaynak_TextChanged(object? sender, EventArgs e) => SayaciGuncelle();
 
     /// <summary>"123 / 500" sayacı; sınır aşılınca kırmızı olur.</summary>
@@ -316,6 +363,7 @@ public partial class AnaForm : Form
     private void AnaForm_FormClosing(object? sender, FormClosingEventArgs e)
     {
         _iptal?.Cancel();
+        _okuyucu?.Dispose();
 
         // Son seçilen diller bir dahaki açılışta hazır gelsin.
         _ayarlar.KaynakDil = SeciliKaynak.Kod;
