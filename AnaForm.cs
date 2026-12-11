@@ -16,6 +16,7 @@ public partial class AnaForm : Form
     private readonly ICeviriServisi _servis;
     private readonly AyarServisi _ayarServisi;
     private readonly Ayarlar _ayarlar;
+    private readonly GecmisServisi _gecmis = new();
     private readonly string? _baslangicMetni;
     private readonly string? _baslangicKaynak;
     private readonly string? _baslangicHedef;
@@ -55,7 +56,11 @@ public partial class AnaForm : Form
         if (!string.IsNullOrEmpty(_baslangicMetni)) txtKaynak.Text = _baslangicMetni;
         SayaciGuncelle();
 
+        _gecmis.Yukle();
+        GecmisiListele();
+
         if (_ayarServisi.SonUyari is not null) Uyari(_ayarServisi.SonUyari);
+        else if (_gecmis.SonUyari is not null) Uyari(_gecmis.SonUyari);
         else Bilgi($"Hazır. Metni yazıp Çevir'e basın. (Kota: {_servis.KotaBilgisi})");
     }
 
@@ -95,6 +100,9 @@ public partial class AnaForm : Form
             var sonuc = await _servis.CevirAsync(txtKaynak.Text, kaynak, hedef, _iptal.Token);
             kronometre.Stop();
             SonucuGoster(sonuc, kronometre.Elapsed);
+            _gecmis.Ekle(sonuc);
+            GecmisiListele();
+            if (_gecmis.SonUyari is not null) Uyari(_gecmis.SonUyari);
         }
         catch (GecersizGirdiException ex)
         {
@@ -143,7 +151,7 @@ public partial class AnaForm : Form
     {
         btnCevir.Text = mesgul ? "■  İptal" : "Çevir";
         prgIstek.Visible = mesgul;
-        cmbKaynak.Enabled = cmbHedef.Enabled = btnDegistir.Enabled = !mesgul;
+        cmbKaynak.Enabled = cmbHedef.Enabled = btnDegistir.Enabled = lstGecmis.Enabled = !mesgul;
         txtKaynak.ReadOnly = mesgul;
         if (mesgul)
         {
@@ -207,6 +215,72 @@ public partial class AnaForm : Form
         catch (System.Runtime.InteropServices.ExternalException)
         {
             Hata("Pano şu an başka bir program tarafından kullanılıyor, tekrar deneyin.");
+        }
+    }
+
+    // ---------------------------------------------------------------- Geçmiş
+
+    private void GecmisiListele()
+    {
+        lstGecmis.BeginUpdate();
+        lstGecmis.Items.Clear();
+        lstGecmis.Items.AddRange(_gecmis.Kayitlar.Cast<object>().ToArray());
+        lstGecmis.EndUpdate();
+        grpGecmis.Text = $"Çeviri geçmişi ({_gecmis.Kayitlar.Count})";
+        btnGecmisKaydet.Enabled = btnGecmisTemizle.Enabled = _gecmis.Kayitlar.Count > 0;
+    }
+
+    /// <summary>Geçmişten seçilen kaydın dillerini ve metinlerini geri yükler.</summary>
+    private void lstGecmis_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (lstGecmis.SelectedItem is not CeviriSonucu kayit || _iptal is not null) return;
+
+        cmbKaynak.SelectedItem = kayit.KaynakDil.Otomatik ? Dil.OtomatikAlgila : Diller.KoduIleBul(kayit.KaynakDil.Kod) ?? cmbKaynak.SelectedItem;
+        cmbHedef.SelectedItem = Diller.KoduIleBul(kayit.HedefDil.Kod) ?? cmbHedef.SelectedItem;
+        txtKaynak.Text = kayit.KaynakMetin;
+        txtSonuc.Text = kayit.CeviriMetni;
+        _sonSonuc = kayit;
+
+        lblSure.Text = "";
+        lblEslesme.Text = $"Eşleşme: %{kayit.Eslesme * 100:0}";
+        lblAlgilanan.Text = kayit.KaynakDil.Otomatik && kayit.AlgilananDil is not null ? $"Algılanan dil: {kayit.AlgilananDil.Ad}" : "";
+        Bilgi($"Geçmişten yüklendi ({kayit.Zaman:dd.MM.yyyy HH:mm}): {kayit.AsilKaynakDil.Ad} → {kayit.HedefDil.Ad}");
+    }
+
+    private void btnGecmisTemizle_Click(object? sender, EventArgs e)
+    {
+        if (_gecmis.Kayitlar.Count == 0) return;
+        var cevap = MessageBox.Show(this,
+            $"Geçmişteki {_gecmis.Kayitlar.Count} kayıt silinsin mi? Bu işlem geri alınamaz.",
+            "Geçmişi temizle", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+        if (cevap != DialogResult.Yes) return;
+
+        _gecmis.Temizle();
+        GecmisiListele();
+        Bilgi("Geçmiş temizlendi.");
+    }
+
+    private void btnGecmisKaydet_Click(object? sender, EventArgs e)
+    {
+        if (_gecmis.Kayitlar.Count == 0) return;
+        using var pencere = new SaveFileDialog
+        {
+            Title = "Geçmişi dosyaya kaydet",
+            Filter = "Metin dosyası (*.txt)|*.txt|CSV tablosu (*.csv)|*.csv",
+            FileName = $"ceviri-gecmisi-{DateTime.Now:yyyy-MM-dd}",
+            AddExtension = true,
+        };
+        if (pencere.ShowDialog(this) != DialogResult.OK) return;
+
+        try
+        {
+            _gecmis.DisaAktar(pencere.FileName);
+            Bilgi($"{_gecmis.Kayitlar.Count} kayıt kaydedildi: {Path.GetFileName(pencere.FileName)}");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Hata("Dosya kaydedilemedi.");
+            MessageBox.Show(this, ex.Message, "Dosya kaydedilemedi", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

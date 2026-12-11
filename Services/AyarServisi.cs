@@ -1,3 +1,4 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using Translator.Models;
 
@@ -17,6 +18,8 @@ public sealed class AyarServisi
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,   // dosyada "eposta", "kaynakDil", "hedefDil"
         PropertyNameCaseInsensitive = true,
         WriteIndented = true,
+        // Türkçe karakterler \u00FC gibi kaçışlarla değil, okunur biçimde yazılsın (dosya yereldir, HTML'e gömülmez).
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
     /// <summary>%AppData%\YMH219-Translator: ayarlar ve geçmiş burada tutulur.</summary>

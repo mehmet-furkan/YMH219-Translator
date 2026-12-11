@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Translator.Models;
 
 /// <summary>Tamamlanmış bir çevirinin bilgileri. Geçmiş listesinde ve dosyaya kaydederken de kullanılır.</summary>
@@ -11,6 +13,7 @@ public record CeviriSonucu(
     DateTime Zaman)
 {
     /// <summary>Gerçekte hangi dilden çevrildiği: otomatik algılamada bulunan dil.</summary>
+    [JsonIgnore]
     public Dil AsilKaynakDil => KaynakDil.Otomatik && AlgilananDil is not null ? AlgilananDil : KaynakDil;
 
     /// <summary>Geçmiş listesinde görünen kısa satır.</summary>

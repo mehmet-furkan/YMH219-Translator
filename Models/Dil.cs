@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Translator.Models;
 
 /// <summary>Bir dil: servisin beklediği ISO kodu (ör. "tr") ve ekranda görünen adı.</summary>
@@ -6,6 +8,7 @@ public record Dil(string Kod, string Ad)
     /// <summary>Kaynak dil olarak seçilirse servis metnin dilini kendisi algılar.</summary>
     public static readonly Dil OtomatikAlgila = new("autodetect", "Otomatik algıla");
 
+    [JsonIgnore]
     public bool Otomatik => Kod == OtomatikAlgila.Kod;
 
     /// <summary>ComboBox'ta görünen metin.</summary>

@@ -19,6 +19,7 @@ partial class AnaForm
 
     private void InitializeComponent()
     {
+        tablo = new TableLayoutPanel();
         grpCeviri = new GroupBox();
         tabloCeviri = new TableLayoutPanel();
         pnlDiller = new Panel();
@@ -36,29 +37,54 @@ partial class AnaForm
         txtSonuc = new TextBox();
         pnlSonuc = new Panel();
         btnKopyala = new Button();
+        grpGecmis = new GroupBox();
+        lstGecmis = new ListBox();
+        lblGecmisBilgi = new Label();
+        pnlGecmisAlt = new Panel();
+        btnGecmisKaydet = new Button();
+        btnGecmisTemizle = new Button();
         durumCubugu = new StatusStrip();
         lblServis = new ToolStripStatusLabel();
         lblDurum = new ToolStripStatusLabel();
         lblAlgilanan = new ToolStripStatusLabel();
         lblEslesme = new ToolStripStatusLabel();
         lblSure = new ToolStripStatusLabel();
+        tablo.SuspendLayout();
         grpCeviri.SuspendLayout();
         tabloCeviri.SuspendLayout();
         pnlDiller.SuspendLayout();
         pnlCevir.SuspendLayout();
         pnlSonuc.SuspendLayout();
+        grpGecmis.SuspendLayout();
+        pnlGecmisAlt.SuspendLayout();
         durumCubugu.SuspendLayout();
         SuspendLayout();
+        //
+        // tablo
+        //
+        tablo.ColumnCount = 2;
+        tablo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 67F));
+        tablo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33F));
+        tablo.Controls.Add(grpCeviri, 0, 0);
+        tablo.Controls.Add(grpGecmis, 1, 0);
+        tablo.Dock = DockStyle.Fill;
+        tablo.Location = new Point(0, 0);
+        tablo.Name = "tablo";
+        tablo.Padding = new Padding(6);
+        tablo.RowCount = 1;
+        tablo.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        tablo.Size = new Size(1180, 676);
+        tablo.TabIndex = 0;
         //
         // grpCeviri
         //
         grpCeviri.Controls.Add(tabloCeviri);
         grpCeviri.Dock = DockStyle.Fill;
         grpCeviri.Font = new Font("Segoe UI", 9F);
-        grpCeviri.Location = new Point(0, 0);
+        grpCeviri.Location = new Point(9, 9);
         grpCeviri.Name = "grpCeviri";
         grpCeviri.Padding = new Padding(8);
-        grpCeviri.Size = new Size(1100, 656);
+        grpCeviri.Size = new Size(776, 658);
         grpCeviri.TabIndex = 0;
         grpCeviri.TabStop = false;
         grpCeviri.Text = "Çeviri";
@@ -81,14 +107,14 @@ partial class AnaForm
         tabloCeviri.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F));
         tabloCeviri.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
         tabloCeviri.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F));
-        tabloCeviri.Size = new Size(1084, 624);
+        tabloCeviri.Size = new Size(760, 626);
         tabloCeviri.TabIndex = 0;
         //
         // pnlDiller
         //
         pnlDiller.Dock = DockStyle.Fill;
         pnlDiller.Name = "pnlDiller";
-        pnlDiller.Size = new Size(1078, 36);
+        pnlDiller.Size = new Size(754, 36);
         pnlDiller.Controls.Add(lblKaynak);
         pnlDiller.Controls.Add(cmbKaynak);
         pnlDiller.Controls.Add(btnDegistir);
@@ -152,7 +178,7 @@ partial class AnaForm
         //
         pnlCevir.Dock = DockStyle.Fill;
         pnlCevir.Name = "pnlCevir";
-        pnlCevir.Size = new Size(1078, 40);
+        pnlCevir.Size = new Size(754, 40);
         pnlCevir.Controls.Add(btnCevir);
         pnlCevir.Controls.Add(prgIstek);
         pnlCevir.Controls.Add(lblIpucu);
@@ -212,7 +238,7 @@ partial class AnaForm
         //
         pnlSonuc.Dock = DockStyle.Fill;
         pnlSonuc.Name = "pnlSonuc";
-        pnlSonuc.Size = new Size(1078, 40);
+        pnlSonuc.Size = new Size(754, 40);
         pnlSonuc.Controls.Add(btnKopyala);
         pnlSonuc.TabIndex = 4;
         //
@@ -225,12 +251,73 @@ partial class AnaForm
         btnKopyala.Text = "📋  Kopyala";
         btnKopyala.Click += btnKopyala_Click;
         //
+        // grpGecmis
+        //
+        grpGecmis.Controls.Add(lstGecmis);
+        grpGecmis.Controls.Add(lblGecmisBilgi);
+        grpGecmis.Controls.Add(pnlGecmisAlt);
+        grpGecmis.Dock = DockStyle.Fill;
+        grpGecmis.Font = new Font("Segoe UI", 9F);
+        grpGecmis.Location = new Point(791, 9);
+        grpGecmis.Name = "grpGecmis";
+        grpGecmis.Padding = new Padding(8);
+        grpGecmis.Size = new Size(380, 658);
+        grpGecmis.TabIndex = 1;
+        grpGecmis.TabStop = false;
+        grpGecmis.Text = "Çeviri geçmişi";
+        //
+        // lstGecmis
+        //
+        lstGecmis.Dock = DockStyle.Fill;
+        lstGecmis.HorizontalScrollbar = true;
+        lstGecmis.IntegralHeight = false;
+        lstGecmis.ItemHeight = 15;
+        lstGecmis.Name = "lstGecmis";
+        lstGecmis.TabIndex = 0;
+        lstGecmis.SelectedIndexChanged += lstGecmis_SelectedIndexChanged;
+        //
+        // lblGecmisBilgi
+        //
+        lblGecmisBilgi.Dock = DockStyle.Top;
+        lblGecmisBilgi.ForeColor = Color.DimGray;
+        lblGecmisBilgi.Name = "lblGecmisBilgi";
+        lblGecmisBilgi.Size = new Size(364, 24);
+        lblGecmisBilgi.Text = "Bir kayda tıklayınca metinler geri yüklenir.";
+        lblGecmisBilgi.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // pnlGecmisAlt
+        //
+        pnlGecmisAlt.Dock = DockStyle.Bottom;
+        pnlGecmisAlt.Name = "pnlGecmisAlt";
+        pnlGecmisAlt.Size = new Size(364, 44);
+        pnlGecmisAlt.Controls.Add(btnGecmisKaydet);
+        pnlGecmisAlt.Controls.Add(btnGecmisTemizle);
+        pnlGecmisAlt.TabIndex = 1;
+        //
+        // btnGecmisKaydet
+        //
+        btnGecmisKaydet.Location = new Point(0, 8);
+        btnGecmisKaydet.Name = "btnGecmisKaydet";
+        btnGecmisKaydet.Size = new Size(190, 32);
+        btnGecmisKaydet.TabIndex = 0;
+        btnGecmisKaydet.Text = "💾  Geçmişi dosyaya kaydet…";
+        btnGecmisKaydet.Click += btnGecmisKaydet_Click;
+        //
+        // btnGecmisTemizle
+        //
+        btnGecmisTemizle.Location = new Point(196, 8);
+        btnGecmisTemizle.Name = "btnGecmisTemizle";
+        btnGecmisTemizle.Size = new Size(150, 32);
+        btnGecmisTemizle.TabIndex = 1;
+        btnGecmisTemizle.Text = "🗑  Geçmişi temizle";
+        btnGecmisTemizle.Click += btnGecmisTemizle_Click;
+        //
         // durumCubugu
         //
         durumCubugu.Items.AddRange(new ToolStripItem[] { lblServis, lblDurum, lblAlgilanan, lblEslesme, lblSure });
         durumCubugu.Name = "durumCubugu";
         durumCubugu.ShowItemToolTips = true;
-        durumCubugu.Size = new Size(1100, 24);
+        durumCubugu.Size = new Size(1180, 24);
         durumCubugu.TabIndex = 1;
         //
         // lblServis
@@ -272,10 +359,10 @@ partial class AnaForm
         //
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(1100, 680);
-        Controls.Add(grpCeviri);
+        ClientSize = new Size(1180, 700);
+        Controls.Add(tablo);
         Controls.Add(durumCubugu);
-        MinimumSize = new Size(900, 560);
+        MinimumSize = new Size(1000, 600);
         Name = "AnaForm";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Çok Dilli Sözlük ve Çeviri — YMH219";
@@ -289,6 +376,9 @@ partial class AnaForm
         tabloCeviri.ResumeLayout(false);
         tabloCeviri.PerformLayout();
         grpCeviri.ResumeLayout(false);
+        pnlGecmisAlt.ResumeLayout(false);
+        grpGecmis.ResumeLayout(false);
+        tablo.ResumeLayout(false);
         durumCubugu.ResumeLayout(false);
         durumCubugu.PerformLayout();
         ResumeLayout(false);
@@ -297,6 +387,7 @@ partial class AnaForm
 
     #endregion
 
+    private TableLayoutPanel tablo;
     private GroupBox grpCeviri;
     private TableLayoutPanel tabloCeviri;
     private Panel pnlDiller;
@@ -314,6 +405,12 @@ partial class AnaForm
     private TextBox txtSonuc;
     private Panel pnlSonuc;
     private Button btnKopyala;
+    private GroupBox grpGecmis;
+    private ListBox lstGecmis;
+    private Label lblGecmisBilgi;
+    private Panel pnlGecmisAlt;
+    private Button btnGecmisKaydet;
+    private Button btnGecmisTemizle;
     private StatusStrip durumCubugu;
     private ToolStripStatusLabel lblServis;
     private ToolStripStatusLabel lblDurum;
