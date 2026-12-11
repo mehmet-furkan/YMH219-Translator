@@ -97,6 +97,7 @@ public partial class AnaForm : Form
         _iptal = new CancellationTokenSource();
         MesgulModu(true);
         var kronometre = Stopwatch.StartNew();
+        (string Baslik, string Mesaj)? gosterilecekHata = null;
 
         try
         {
@@ -121,13 +122,13 @@ public partial class AnaForm : Form
         {
             // BaglantiException ve ServisHatasiException: kırmızı durum + açıklayıcı mesaj kutusu.
             Hata(ex.Message);
-            MessageBox.Show(this, ex.Message, "Çeviri yapılamadı", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            gosterilecekHata = ("Çeviri yapılamadı", ex.Message);
         }
         catch (Exception ex)
         {
             // Beklenmeyen bir hata bile uygulamayı kapatmaz.
             Hata("Beklenmeyen hata: " + ex.Message);
-            MessageBox.Show(this, ex.Message, "Beklenmeyen hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            gosterilecekHata = ("Beklenmeyen hata", ex.Message);
         }
         finally
         {
@@ -135,6 +136,10 @@ public partial class AnaForm : Form
             _iptal = null;
             MesgulModu(false);
         }
+
+        // Mesaj kutusu, arayüz normale döndükten sonra açılır (arkada "İptal" butonu asılı kalmasın).
+        if (gosterilecekHata is { } h)
+            MessageBox.Show(this, h.Mesaj, h.Baslik, MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
     private void SonucuGoster(CeviriSonucu sonuc, TimeSpan sure)
