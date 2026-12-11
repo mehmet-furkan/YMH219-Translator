@@ -14,5 +14,8 @@ public interface ICeviriServisi
     /// <summary>Tek istekte gönderilebilecek en uzun metin (karakter).</summary>
     int EnUzunMetin { get; }
 
+    /// <summary>Kullanım sınırı hakkında kısa bilgi (durum çubuğunda gösterilir).</summary>
+    string KotaBilgisi { get; }
+
     Task<CeviriSonucu> CevirAsync(string metin, Dil kaynak, Dil hedef, CancellationToken iptal = default);
 }

@@ -14,6 +14,8 @@ public partial class AnaForm : Form
     private static readonly Color HataRengi = Color.FromArgb(255, 205, 205);
 
     private readonly ICeviriServisi _servis;
+    private readonly AyarServisi _ayarServisi;
+    private readonly Ayarlar _ayarlar;
     private readonly string? _baslangicMetni;
     private readonly string? _baslangicKaynak;
     private readonly string? _baslangicHedef;
@@ -30,7 +32,10 @@ public partial class AnaForm : Form
     public AnaForm(string? baslangicMetni = null, string? kaynakKod = null, string? hedefKod = null)
     {
         InitializeComponent();
-        _servis = new MyMemoryCeviriServisi();
+        _ayarServisi = new AyarServisi();
+        _ayarlar = _ayarServisi.Yukle();
+        // E-posta koda yazılmaz: varsa yerel ayar dosyasından gelir, yoksa null (düşük kota).
+        _servis = new MyMemoryCeviriServisi(_ayarlar.Eposta);
         _baslangicMetni = baslangicMetni;
         _baslangicKaynak = kaynakKod;
         _baslangicHedef = hedefKod;
@@ -41,13 +46,17 @@ public partial class AnaForm : Form
         cmbKaynak.Items.AddRange(Diller.KaynakSecenekleri.Cast<object>().ToArray());
         cmbHedef.Items.AddRange(Diller.Tumu.Cast<object>().ToArray());
 
-        cmbKaynak.SelectedItem = KaynakDiliBul(_baslangicKaynak) ?? Dil.OtomatikAlgila;
-        cmbHedef.SelectedItem = Diller.KoduIleBul(_baslangicHedef) ?? Diller.KoduIleBul("tr");
+        // Öncelik: komut satırı → son kullanılan diller (ayar dosyası) → varsayılan.
+        cmbKaynak.SelectedItem = KaynakDiliBul(_baslangicKaynak) ?? KaynakDiliBul(_ayarlar.KaynakDil) ?? Dil.OtomatikAlgila;
+        cmbHedef.SelectedItem = Diller.KoduIleBul(_baslangicHedef) ?? Diller.KoduIleBul(_ayarlar.HedefDil) ?? Diller.KoduIleBul("tr");
 
         lblServis.Text = "Servis: " + _servis.Ad;
+        lblServis.ToolTipText = $"Kota: {_servis.KotaBilgisi}\nAyar dosyası: {_ayarServisi.DosyaYolu}";
         if (!string.IsNullOrEmpty(_baslangicMetni)) txtKaynak.Text = _baslangicMetni;
         SayaciGuncelle();
-        Bilgi("Hazır. Metni yazıp Çevir'e basın.");
+
+        if (_ayarServisi.SonUyari is not null) Uyari(_ayarServisi.SonUyari);
+        else Bilgi($"Hazır. Metni yazıp Çevir'e basın. (Kota: {_servis.KotaBilgisi})");
     }
 
     private static Dil? KaynakDiliBul(string? kod) =>
@@ -233,6 +242,11 @@ public partial class AnaForm : Form
     private void AnaForm_FormClosing(object? sender, FormClosingEventArgs e)
     {
         _iptal?.Cancel();
+
+        // Son seçilen diller bir dahaki açılışta hazır gelsin.
+        _ayarlar.KaynakDil = SeciliKaynak.Kod;
+        _ayarlar.HedefDil = SeciliHedef.Kod;
+        _ayarServisi.Kaydet(_ayarlar);
     }
 
     // ---------------------------------------------------------------- Durum çubuğu

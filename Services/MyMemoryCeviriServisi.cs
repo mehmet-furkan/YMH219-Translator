@@ -30,6 +30,7 @@ public sealed class MyMemoryCeviriServisi : ICeviriServisi
 
     public string Ad => "MyMemory (anahtarsız, ücretsiz)";
     public int EnUzunMetin => 500;
+    public string KotaBilgisi => _eposta is null ? "günlük 5.000 karakter" : "günlük 50.000 karakter (e-posta ile)";
 
     public async Task<CeviriSonucu> CevirAsync(string metin, Dil kaynak, Dil hedef, CancellationToken iptal = default)
     {
